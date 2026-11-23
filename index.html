@@ -1069,6 +1069,26 @@ function editLineups(exId, keepScroll){
     }
   });
 }
+function editHistoryDate(i){
+  if(!canEdit()) return;
+  const entry = S.history[i]; if(!entry) return;
+  openModal('<h2>Change training date</h2>'
+    + '<p class="muted small">Currently <b>'+esc(entry.date)+'</b>. Pick the day it really took place.</p>'
+    + '<input type="date" id="hd" value="'+esc(entry.date)+'" style="width:100%">'
+    + '<div class="hr"></div><div class="row wrap"><button class="btn" data-act="close">Cancel</button>'
+    + '<span class="spacer"></span><button class="btn pri" data-act="save">Save date</button></div>');
+  document.querySelector("#modal .sheet").addEventListener("click", ev=>{
+    const b = ev.target.closest("button"); if(!b) return;
+    if(b.dataset.act==="close"){ closeModal(); return; }
+    if(b.dataset.act==="save"){
+      const v = document.getElementById("hd").value;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      entry.date = v;
+      S.history.sort((a,b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      save(); closeModal(); render();
+    }
+  });
+}
 function editWinner(exId){
   if(!canEdit()) return;
   const ex = T().exercises.find(e=>e.id===exId); if(!ex) return;
@@ -1268,6 +1288,19 @@ function viewExercises(){
          + '</div>';
     });
     h += '</div>';
+  }
+
+  if(E && S.history.length){
+    h += '<div class="hr"></div><div class="card"><h3>Banked trainings</h3>'
+       + '<p class="small muted" style="margin-top:0">Logged under the wrong day? Change its date and the points move to the right week and month.</p>'
+       + '<div class="list">';
+    S.history.map((hh,i)=>({hh,i})).reverse().forEach(({hh,i})=>{
+      const n = (hh.exercises||[]).length;
+      h += '<div class="item"><div class="grow"><div class="nm">'+esc(niceDate(hh.date))+' <span class="small muted">'+esc(hh.date)+'</span></div>'
+         + '<div class="small muted">'+n+' exercise'+(n===1?'':'s')+' &middot; '+attendedSet(hh).size+' players</div></div>'
+         + '<button class="btn sm" data-hdate="'+i+'">Change date</button></div>';
+    });
+    h += '</div></div>';
   }
 
   h += '<div class="hr"></div><div class="card">'
@@ -1846,6 +1879,7 @@ function wire(){
     on("lockBtn","click",lockApp);
     if(canEdit()){
       on("tDate","change",e=>{ T().date=e.target.value||todayISO(); save(); });
+      document.querySelectorAll("[data-hdate]").forEach(el=> el.addEventListener("click",()=>editHistoryDate(+el.dataset.hdate)));
       document.querySelectorAll("[data-del]").forEach(el=> el.addEventListener("click",()=>{ if(confirm("Delete this exercise?")) removeExercise(el.dataset.del); }));
       on("expDet","click",exportDetail);
       on("bk","click",exportBackup);
