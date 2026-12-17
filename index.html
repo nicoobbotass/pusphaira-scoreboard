@@ -73,22 +73,45 @@
   .bar{display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap}
   .bar h1{font-size:46px; margin:0; flex:1; font-style:italic; line-height:.92}
 
-  .btn{
-    background:rgba(255,255,255,.055); border:1px solid rgba(163,176,220,.28); border-radius:999px;
-    min-height:42px; padding:.5em 1.1em; font-weight:650; font-size:14px;
+  /* slanted broadcast buttons: the shape lives on ::before, the press sweep on ::after */
+  .btn, .pill, .chip{
+    --fill:rgba(163,176,220,.10); --edge:rgba(163,176,220,.34); --wipe:rgba(212,255,63,.22);
+    position:relative; isolation:isolate; background:none; border:0; border-radius:0;
     display:inline-flex; align-items:center; justify-content:center; gap:.5em; color:var(--chalk);
-    transition:transform .35s var(--spring), background .2s, border-color .2s, box-shadow .3s var(--out);
+    font-family:var(--disp); font-stretch:condensed; font-weight:700; font-style:italic;
+    text-transform:uppercase; letter-spacing:.055em; line-height:1.1;
+    transition:transform .35s var(--spring), color .25s, opacity .25s;
   }
+  .btn::before, .btn::after, .pill::before, .pill::after, .chip::before, .chip::after{
+    content:""; position:absolute; inset:0; z-index:-1; border-radius:3px; pointer-events:none;
+    transform:skewX(-14deg);
+  }
+  .btn::before, .pill::before, .chip::before{
+    background:var(--fill); box-shadow:inset 0 0 0 1px var(--edge);
+    transition:background .3s var(--out), box-shadow .3s var(--out);
+  }
+  .btn::after, .pill::after, .chip::after{
+    background:var(--wipe); transform:skewX(-14deg) scaleX(0); transform-origin:right;
+    transition:transform .45s var(--out);
+  }
+  button.btn:active::after, button.pill:active::after, button.chip:active::after{
+    transform:skewX(-14deg) scaleX(1); transform-origin:left; transition-duration:.14s;
+  }
+  @media (hover:hover){
+    button.btn:hover::after, button.pill:hover::after, button.chip:hover::after{transform:skewX(-14deg) scaleX(1); transform-origin:left}
+  }
+  button.btn:active, button.pill:active, button.chip:active{transform:scale(.95); transition-duration:.08s}
+  .btn{min-height:42px; padding:.5em .95em; font-size:14.5px; letter-spacing:.03em}
   .btn svg{width:17px; height:17px; flex:none}
-  .btn:active{transform:scale(.94); transition-duration:.08s}
-  @media (hover:hover){ .btn:hover{border-color:rgba(212,255,63,.55)} }
   .btn:disabled{opacity:.4; cursor:default}
-  .btn.pri{background:var(--flag); border-color:var(--flag); color:var(--flag-ink); font-weight:750;
-    box-shadow:0 8px 24px -8px rgba(212,255,63,.55)}
-  .btn.ghost{background:rgba(255,255,255,.035)}
-  .btn.sm{padding:.35em .9em; font-size:13px; min-height:36px}
-  .btn.danger{color:var(--redcard); border-color:rgba(255,85,102,.4)}
-  select.btn{background:var(--turf); border-color:var(--turf-hi); color:var(--chalk); display:block}
+  .btn.pri{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
+  .btn.ghost{--fill:rgba(163,176,220,.05)}
+  .btn.sm{padding:.4em .85em; font-size:13.5px; min-height:36px}
+  .btn.danger{--fill:rgba(255,85,102,.08); --edge:rgba(255,85,102,.5); --wipe:rgba(255,85,102,.25); color:var(--redcard)}
+  select.btn{
+    display:block; background:var(--turf-hi); color:var(--chalk);
+    clip-path:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
   .row{display:flex; gap:8px; align-items:center}
   .row.wrap{flex-wrap:wrap}
   .spacer{flex:1}
@@ -101,22 +124,20 @@
     box-shadow:0 18px 40px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
   }
   .card .card{box-shadow:none}
-  .pill{
-    border:1px solid rgba(163,176,220,.3); border-radius:999px; padding:.42em 1em; min-height:36px;
-    font-weight:650; font-size:13px; background:transparent; color:var(--chalk-dim);
-    transition:background .25s var(--out), color .25s, border-color .25s, transform .35s var(--spring);
-  }
-  button.pill:active{transform:scale(.9); transition-duration:.08s}
-  .pill.on{background:var(--flag); color:var(--flag-ink); border-color:var(--flag)}
-  #egToggle.on{background:var(--redcard); color:#180104; border-color:var(--redcard)}
+  .pill{padding:.45em 1.05em; min-height:36px; font-size:14px; color:var(--chalk-dim); --fill:transparent}
+  .pill.on{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
+  #egToggle.on{--fill:var(--redcard); --edge:var(--redcard); color:#180104}
+  .just::before{animation:pop .5s var(--spring)}
+  @keyframes pop{from{transform:skewX(-14deg) scale(.55,.7); opacity:.2}}
 
   /* segmented period switch with a sliding thumb */
-  .seg{position:relative; display:grid; grid-template-columns:repeat(3,1fr); padding:4px; margin-bottom:14px;
-    border-radius:999px; background:rgba(5,9,24,.75); border:1px solid var(--turf-hi)}
-  .seg::before{content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3);
-    border-radius:999px; background:var(--flag);
-    transform:translateX(calc(var(--i,0) * 100%)); transition:transform .5s var(--out)}
-  .seg .pill, .seg .pill.on{position:relative; background:transparent; border-color:transparent}
+  .seg{position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,1fr); padding:4px; margin:0 5px 14px}
+  .seg::before, .seg::after{content:""; position:absolute; border-radius:3px}
+  .seg::after{inset:0; z-index:-2; background:rgba(5,9,24,.75); box-shadow:inset 0 0 0 1px var(--turf-hi); transform:skewX(-14deg)}
+  .seg::before{z-index:-1; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); background:var(--flag);
+    transform:translateX(calc(var(--i,0) * 100%)) skewX(-14deg); transition:transform .5s var(--out)}
+  .seg .pill, .seg .pill.on{--fill:transparent; --edge:transparent; --wipe:transparent; isolation:auto}
+  .seg .pill::before, .seg .pill::after{display:none}
 
   /* scoreboard */
   .teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:12px}
@@ -148,9 +169,11 @@
   @keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
   .viewonly .team{cursor:default}
   .team .minus{
-    position:absolute; top:8px; right:8px; width:38px; height:38px; border-radius:999px; z-index:2;
-    background:rgba(5,9,24,.6); border:1px solid rgba(255,255,255,.2); color:var(--chalk); font-weight:700; font-size:21px; line-height:1;
+    position:absolute; top:10px; right:14px; width:38px; height:32px; border-radius:3px; z-index:2;
+    background:rgba(5,9,24,.6); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); color:var(--chalk); font-weight:700; font-size:21px; line-height:1;
+    transform:skewX(-14deg); transition:transform .35s var(--spring), background .25s;
   }
+  .team .minus:active{transform:skewX(-14deg) scale(.86); background:rgba(255,255,255,.22); transition-duration:.08s}
   .team.win{border-color:var(--flag); box-shadow:0 14px 38px -10px rgba(212,255,63,.55), inset 0 0 0 1px var(--flag)}
   .team .crown{position:absolute; top:12px; left:12px; color:var(--flag); display:flex; animation:drop .7s var(--spring) both}
   .team .crown svg{width:26px; height:26px}
@@ -167,7 +190,7 @@
   .nm[data-player]{cursor:pointer}
   .item.head{font-weight:700; font-size:12px; color:var(--chalk-dim); border:0; padding-bottom:4px}
   .item.prow{gap:6px; padding:9px 0}
-  .item.prow .pill{padding:.42em .7em}
+  .item.prow .pill{padding:.42em .6em; min-width:58px}
   .item.prow input[type=number]{width:48px !important; padding:.6em .2em; text-align:center; flex:none}
   .item.prow .btn.sm{width:36px; padding:0; flex:none}
   @media (max-width:520px){ .item.prow label{display:none} }
@@ -235,14 +258,14 @@
   .scrim.fresh .sheet{animation:sheetUp .55s var(--out) both}
   @keyframes fade{from{opacity:0}}
   @keyframes sheetUp{from{transform:translateY(100%)}}
+  .scrim.closing{opacity:0; pointer-events:none; transition:opacity .28s ease-in}
+  .scrim.closing .sheet{transform:translateY(100%); transition:transform .28s ease-in}
   .sheet h2{font-size:30px; font-style:italic}
   .chips{display:flex; flex-wrap:wrap; gap:8px}
-  .chip{border:1px solid var(--turf-hi); border-radius:999px; padding:.5em 1em; min-height:38px; font-weight:650; font-size:13px;
-    background:rgba(5,9,24,.45); color:var(--chalk); transition:background .25s, color .25s, opacity .25s, transform .35s var(--spring)}
-  .chip:active{transform:scale(.9); transition-duration:.08s}
-  .chip.on{background:var(--flag); color:var(--flag-ink); border-color:var(--flag)}
+  .chip{padding:.5em 1.05em; min-height:38px; font-size:14.5px; --fill:rgba(5,9,24,.5); --edge:var(--turf-hi)}
+  .chip.on{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
   .chip.dim{opacity:.38}
-  .chip.away{opacity:.5; border-style:dashed}
+  .chip.away{opacity:.5; --edge:rgba(163,176,220,.7)}
   .hr{height:0; border-top:1px solid rgba(163,176,220,.15); margin:16px 0}
   .warnbar{background:rgba(255,85,102,.14); border:1px solid rgba(255,85,102,.55); color:var(--chalk);
     padding:11px 14px; border-radius:16px; margin-bottom:14px; font-size:14px}
@@ -253,6 +276,7 @@
 
   /* screen entrance, only when the screen changes */
   .page.enter > *{animation:rise .6s var(--out) both}
+  .page.enter.swap > .bar, .page.enter.swap > .seg{animation:none}
   .page.enter > :nth-child(3){animation-delay:.05s}
   .page.enter > :nth-child(4){animation-delay:.1s}
   .page.enter > :nth-child(5){animation-delay:.15s}
@@ -953,11 +977,16 @@ function finishTraining(){
 /* ---------- modal ---------- */
 function openModal(html){
   const m = document.getElementById("modal");
-  const fresh = !m.firstChild;
+  const fresh = !m.firstChild || m.firstChild.classList.contains('closing');
   m.innerHTML = '<div class="scrim'+(fresh?' fresh':'')+'" id="scrim"><div class="sheet">'+html+'</div></div>';
   document.getElementById("scrim").addEventListener("click", e=>{ if(e.target.id==="scrim") closeModal(); });
 }
-function closeModal(){ document.getElementById("modal").innerHTML=""; }
+function closeModal(){
+  const el = document.getElementById("modal").firstElementChild; if(!el) return;
+  el.classList.add("closing"); el.removeAttribute("id");
+  el.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+  setTimeout(() => el.remove(), 300);
+}
 
 function editLineups(exId, keepScroll){
   if(!canEdit()) return;
@@ -972,7 +1001,8 @@ function editLineups(exId, keepScroll){
   const assigned = assignedInExercise(ex);
   const present = new Set(T().presentIds);
   // Show players marked here today, plus anyone already on a team (so they can be pulled off).
-  const pickable = S.roster.filter(p => present.size === 0 || present.has(p.id) || assigned.has(p.id));
+  const pickable = S.roster.filter(p => present.size === 0 || present.has(p.id) || assigned.has(p.id))
+    .sort((a,b)=>a.name.localeCompare(b.name));
   if(present.size === 0){
     h += '<p class="muted small" style="margin:0 0 10px">Nobody is marked here today &mdash; showing the whole squad. Tick who&rsquo;s here on the Players tab to narrow this.</p>';
   }
@@ -1456,13 +1486,19 @@ function viewStandings(){
 }
 
 /* ---------- render + events ---------- */
-let shownScreen = null, enterUntil = 0;
+let shownScreen = null, enterUntil = 0, justTapped = null;
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-here], #egToggle, #incToday");
+  justTapped = !t ? null : t.id ? "#"+t.id : '[data-here="'+t.dataset.here+'"]';
+}, true);
 function render(){
   document.body.classList.toggle("viewonly", !canEdit());
   const app = document.getElementById("app");
   const v = S.ui.view;
   const screen = v + (v==="standings" ? ":"+S.ui.period : "");
+  const oldSeg = app.querySelector(".seg"), segFrom = oldSeg && oldSeg.style.getPropertyValue("--i");
   if(screen !== shownScreen){
+    app.classList.toggle("swap", !!shownScreen && shownScreen.startsWith("standings:") && v === "standings");
     shownScreen = screen; enterUntil = Date.now() + 1200;
     app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");
   }else if(Date.now() > enterUntil) app.classList.remove("enter");
@@ -1472,6 +1508,12 @@ function render(){
     : v==="players"   ? viewPlayers()
     : v==="standings" ? viewStandings()
     :                   viewNow());
+  const seg = app.querySelector(".seg");
+  if(seg && segFrom){
+    const to = seg.style.getPropertyValue("--i");
+    if(to !== segFrom){ seg.style.setProperty("--i", segFrom); getComputedStyle(seg, "::before").transform; seg.style.setProperty("--i", to); }
+  }
+  if(justTapped){ const el = app.querySelector(justTapped); if(el) el.classList.add("just"); justTapped = null; }
   [...document.querySelectorAll(".nav button")].forEach(b=> b.classList.toggle("on", b.dataset.go===v));
   wire();
 }
