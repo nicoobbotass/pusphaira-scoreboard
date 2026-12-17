@@ -129,7 +129,7 @@
   .empty .ball{transform-origin:120px 120px; animation:bob 3.6s ease-in-out infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes bob{50%{transform:translateY(-7px) scale(1.03)}}
-  .empty h2{font-size:34px; font-style:italic; margin:0 0 8px}
+  .empty h2{font-size:34px; font-style:italic; margin:0 0 24px}
   .empty p{color:var(--chalk-dim); margin:0 auto 24px; max-width:28ch}
   .row{display:flex; gap:8px; align-items:center}
   .row.wrap{flex-wrap:wrap}
@@ -467,7 +467,7 @@ function showGate(msgText){
     '<form class="gatebox" id="gform">'
     + '<div class="gmark">Pusphaira</div>'
     + '<h2>Enter password</h2>'
-    + '<p class="muted small" id="gerr">'+esc(msgText || "This scoreboard is protected. Ask the coach for the password.")+'</p>'
+    + '<p class="muted small" id="gerr">'+esc(msgText || "")+'</p>'
     + '<input type="password" id="gpw" autocomplete="current-password" placeholder="Password" autocapitalize="off" autocorrect="off">'
     + '<button type="submit" class="btn pri" id="ggo">Open</button>'
     + '</form>';
@@ -1021,9 +1021,6 @@ function editLineups(exId, keepScroll){
   // Show players marked here today, plus anyone already on a team (so they can be pulled off).
   const pickable = S.roster.filter(p => present.size === 0 || present.has(p.id) || assigned.has(p.id))
     .sort((a,b)=>a.name.localeCompare(b.name));
-  if(present.size === 0){
-    h += '<p class="muted small" style="margin:0 0 10px">Nobody is marked here today &mdash; showing the whole squad. Tick who&rsquo;s here on the Players tab to narrow this.</p>';
-  }
   ex.teams.forEach(t=>{
     h += '<div class="card" style="border-left:6px solid '+t.color+'">'
        + '<div class="row" style="margin-bottom:8px">'
@@ -1031,7 +1028,7 @@ function editLineups(exId, keepScroll){
        + '<button class="btn sm" data-ren="'+t.id+'">Rename</button>'
        + (ex.teams.length>2?'<button class="btn sm danger" data-delt="'+t.id+'">Remove</button>':'')
        + '</div><div class="chips">';
-    if(!pickable.length) h += '<span class="muted small">No players to pick. Add them, or mark who&rsquo;s here, on the Players tab.</span>';
+    if(!pickable.length) h += '<span class="muted small">No players</span>';
     pickable.forEach(p=>{
       const onThis = t.playerIds.includes(p.id);
       const onOther = !onThis && assigned.has(p.id);
@@ -1042,7 +1039,6 @@ function editLineups(exId, keepScroll){
   });
   h += '<div class="card" style="border-left:6px solid #7a8a82">'
      + '<div class="row" style="margin-bottom:8px"><b class="grow">Neutral</b></div>'
-     + '<p class="small muted" style="margin:0 0 8px">Not on either team &mdash; earns '+NEUTRAL_POINT+' pt just for taking part, win or lose.</p>'
      + '<div class="chips">';
   if(!pickable.length) h += '<span class="muted small">No players to pick.</span>';
   pickable.forEach(p=>{
@@ -1116,7 +1112,6 @@ function editHistoryDate(i){
   if(!canEdit()) return;
   const entry = S.history[i]; if(!entry) return;
   openModal('<h2>Change training date</h2>'
-    + '<p class="muted small">Currently <b>'+esc(entry.date)+'</b>. Pick the day it really took place.</p>'
     + '<input type="date" id="hd" value="'+esc(entry.date)+'" style="width:100%">'
     + '<div class="hr"></div><div class="row wrap"><button class="btn" data-act="close">Cancel</button>'
     + '<span class="spacer"></span><button class="btn pri" data-act="save">Save date</button></div>');
@@ -1137,7 +1132,7 @@ function editWinner(exId){
   const ex = T().exercises.find(e=>e.id===exId); if(!ex) return;
   const auto = new Set(winnersOf(ex));
   const cur = ex.manualWinnerIds && ex.manualWinnerIds.length ? new Set(ex.manualWinnerIds) : auto;
-  let h = '<h2>'+esc(ex.name)+' winner</h2><p class="muted small">Tap the team(s) that win. Highest score is picked automatically; override here for draws or a coach&rsquo;s call.</p><div class="chips">';
+  let h = '<h2>'+esc(ex.name)+' winner</h2><div class="chips">';
   ex.teams.forEach(t=>{
     h += '<button class="chip '+(cur.has(t.id)?'on':'')+'" data-w="'+t.id+'">'+esc(t.name)+' &middot; '+t.score+'</button>';
   });
@@ -1192,7 +1187,7 @@ function showPlayerCard(pid){
      + pcstat("Exercises won", rec.wins, "of "+rec.played+" played")
      + '</div>';
   if(series.length > 1) h += '<div class="spark">'+sparkSVG(series)+'</div>'
-     + '<p class="muted small" style="margin:0">Season points over time</p>';
+     + '';
   h += '<div class="hr"></div><h3 style="font-size:14px">Recent trainings</h3>';
   if(!recent.length){
     h += '<p class="muted small">No banked trainings yet.</p>';
@@ -1265,7 +1260,6 @@ function emptyState(E){
     + '<g stroke="#050918" stroke-width="5" stroke-linecap="round"><path d="M120 91V64M148 111L174 102M137 144L153 167M103 144L87 167M92 111L66 102"/></g>'
     + '<circle cx="120" cy="120" r="58" fill="none" stroke="#050918" stroke-width="4"/></g></svg>'
     + '<h2>Ready for kick-off</h2>'
-    + '<p>'+(E ? 'Add the first exercise of today&rsquo;s training and start scoring.' : 'No exercises yet today. Scores will show up here.')+'</p>'
     + (E ? '<button class="btn pri wide" id="newEx">New exercise</button>' : '') + '</div>';
 }
 function nowEmpty(E){
@@ -1288,7 +1282,7 @@ function viewNow(){
       + others.map(e=>'<option value="'+e.id+'"'+(ex&&e.id===ex.id?' selected':'')+'>'+esc(e.name)+(e.finished?' ✓':'')+'</option>').join("")
       + '</select>';
   }
-  h += '<button class="btn sm ghost" id="helpBtn">?</button></div>';
+  h += '</div>';
   if(!storageOK) h += '<div class="warnbar">This browser is not letting the app save (private tab, or an unsupported in-app browser). '
     + 'Open the real https:// link in Safari and use Add to Home Screen. Until then nothing is kept between launches &mdash; Backup often.</div>';
   if(storageOK && (syncState==="offline" || syncState==="error"))
@@ -1307,8 +1301,6 @@ function viewNow(){
      + '<span class="spacer"></span>'
      + (E ? '<button class="btn sm" id="lineups">Line-ups</button>' : '')
      + '</div>';
-  if(E && !ex.finished)
-    h += '<p class="small muted" style="margin:-2px 0 10px">Tap a team to add a point. Press and hold to set an exact score. The small &minus; takes one off.</p>';
 
   const w = new Set(ex.finished ? winnersOf(ex) : []);
   h += '<div class="teams">';
@@ -1327,7 +1319,7 @@ function viewNow(){
   if((ex.neutralIds||[]).length){
     const names = ex.neutralIds.map(playerName).join(", ");
     h += '<div class="small muted" style="margin-top:8px">Neutral: <b>'+esc(names)+'</b>'
-       + (ex.finished?' &mdash; +'+NEUTRAL_POINT+' pt each':' (worth +'+NEUTRAL_POINT+' pt each when finished)')+'</div>';
+       + (ex.finished?' &mdash; +'+NEUTRAL_POINT+' pt each':'')+'</div>';
   }
 
   if(E || ex.finished){
@@ -1383,7 +1375,6 @@ function viewExercises(){
 
   if(E && S.history.length){
     h += '<div class="hr"></div><div class="card"><h3>Banked trainings</h3>'
-       + '<p class="small muted" style="margin-top:0">Logged under the wrong day? Change its date and the points move to the right week and month.</p>'
        + '<div class="list">';
     S.history.map((hh,i)=>({hh,i})).reverse().forEach(({hh,i})=>{
       const n = (hh.exercises||[]).length;
@@ -1411,15 +1402,6 @@ function viewExercises(){
      + '</div>'
      + '<p class="small muted" style="margin-bottom:0">Sync <b>'+cloudLabel()+'</b>'
      +   (syncNote?'. '+esc(syncNote):'')+'.</p>'
-     + '<p class="small muted" style="margin:2px 0 0">'
-     +   S.history.length+' training'+(S.history.length===1?'':'s')+' banked. Saved '
-     +   (lastSaved?new Date(lastSaved).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'not yet')
-     +   ' on this device ('+persistMode+').</p>'
-     + '<p class="small muted" style="margin-bottom:0">'
-     +   (syncState==="off"
-        ? 'No cloud backend on this address &mdash; data is kept on this device only. Deploy with the sync function (see the README) for cross-device.'
-        : 'Every change syncs to the cloud and to your other devices. Works offline and catches up when you&rsquo;re back on. Backup JSON is still a good idea now and then.')
-     + '</p>'
      + '</div>';
   return h;
 }
@@ -1427,11 +1409,8 @@ function viewExercises(){
 function viewPlayers(){
   const E = canEdit();
   let h = '<div class="bar"><h1>Players</h1>'+(E?'<button class="btn sm pri" id="addP">+ Add</button>':'')+'</div>';
-  if(E) h += '<div class="card small muted">Tick who is here today &mdash; worth <b>1 attendance point</b> on its own, plus used for auto-split and shown in the export. '
-     + '&ldquo;Start&rdquo; = points this player already had before you began using this app. Tap a name for their card.</div>';
-  else  h += '<div class="card small muted">Tap a name for that player&rsquo;s card.</div>';
   if(!S.roster.length){
-    h += '<div class="card muted">No squad yet'+(E?'. Tap <b>+ Add</b> and type your players&rsquo; names.':' yet.')+'</div>';
+    h += '<div class="card muted">No players yet</div>';
     return h;
   }
   const present = new Set(T().presentIds);
@@ -1470,7 +1449,7 @@ function viewStandings(){
 
   let h = '<div class="bar"><h1>Standings</h1>'
         + '<button class="pill '+(inc?'on':'')+'" id="incToday">'+(inc?'incl. today':'banked only')+'</button></div>';
-  if(!S.roster.length){ h += '<div class="card muted">No squad yet &mdash; add players on the Players tab first.</div>'; return h; }
+  if(!S.roster.length){ h += '<div class="card muted">No players yet</div>'; return h; }
 
   h += '<div class="seg" style="--i:'+["week","month","season"].indexOf(period)+'">'
      + '<button class="pill '+(period==="week"?"on":"")+'" data-period="week">Week</button>'
@@ -1508,18 +1487,13 @@ function viewStandings(){
        + '</div>';
   });
   h += '</div>';
-  if(showMv) h += '<p class="small muted" style="margin:6px 0 0">Arrows: rank change since '
-     + (period==="week" ? "last week" : period==="month" ? "last month" : "the last training") + '.</p>';
 
   h += '<div class="row wrap" style="margin-top:8px">'
      + '<button class="btn" id="imgWeek">'+ICO.image+'Week image</button>'
      + '<button class="btn" id="imgMonth">'+ICO.image+'Month image</button>'
      + '<button class="btn" id="imgSeason">'+ICO.image+'Season image</button>'
      + '</div>'
-     + '<div class="row wrap" style="margin-top:6px"><button class="btn ghost" id="expSum">'+ICO.share+'Summary CSV</button></div>'
-     + '<p class="small muted">Week / Month images use the period &amp; picker above. '
-     +   (inc?'Totals include today&rsquo;s unbanked points. ':'')
-     +   'Images share straight to the group chat.</p>';
+     + '<div class="row wrap" style="margin-top:6px"><button class="btn ghost" id="expSum">'+ICO.share+'Summary CSV</button></div>';
   return h;
 }
 
