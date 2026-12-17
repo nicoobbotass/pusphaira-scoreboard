@@ -122,6 +122,62 @@
   .kick .idle{position:absolute; z-index:1; left:20px; right:20px; top:50%; transform:translateY(-50%); text-align:center;
     background:var(--turf-lo); border-radius:6px; padding:18px; color:var(--chalk-dim)}
 
+  /* players: squad tiles */
+  .sq-count{display:flex; align-items:baseline; gap:10px; margin:-6px 0 10px}
+  .sq-count b{font-family:var(--disp); font-stretch:condensed; font-weight:800; font-style:italic; font-size:64px; line-height:.85; color:var(--flag)}
+  .sq-count span{font-size:15px; color:var(--chalk-dim); flex:1}
+  .sq-count button{min-height:44px; padding:0 4px 0 12px; font-weight:650; font-size:15px}
+  .sq-meter{display:flex; gap:4px; margin-bottom:18px}
+  .sq-meter i{flex:1; height:6px; border-radius:2px; background:#1d2a63; transition:background .35s var(--out)}
+  .sq-meter i.on{background:var(--flag)}
+  .sq-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .tile{display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:6px 8px 6px 6px; border-radius:8px; text-align:left;
+    background:rgba(29,42,99,.38); color:var(--chalk-dim); box-shadow:inset 0 0 0 1px transparent; cursor:pointer;
+    -webkit-touch-callout:none; touch-action:pan-y;
+    transition:transform .25s var(--out), background .25s var(--out), box-shadow .25s var(--out), color .25s}
+  .tile:active{transform:scale(.96); transition-duration:.08s}
+  .tile i{width:46px; height:46px; flex:none; border-radius:5px; display:grid; place-items:center; background:rgba(5,9,24,.55);
+    font-family:var(--disp); font-stretch:condensed; font-weight:800; font-style:italic; font-size:28px; transition:background .25s var(--out), color .25s}
+  .tile span{font-weight:650; font-size:15.5px; line-height:1.2; min-width:0; overflow-wrap:anywhere}
+  .tile.on{background:rgba(212,255,63,.11); color:var(--chalk); box-shadow:inset 0 0 0 1px rgba(212,255,63,.45)}
+  .tile.on i{background:var(--flag); color:var(--flag-ink)}
+  .pc-edit label{display:flex; align-items:center; justify-content:space-between; gap:12px; font-weight:650; margin-bottom:12px}
+  .pc-edit input[type=number]{width:96px; text-align:center}
+  .pc-edit .two{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+
+  /* past trainings */
+  .past{margin-top:26px}
+  .past .ph{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .past .ph h3{margin:0}
+  .past .mrow{display:flex; align-items:center; gap:12px; width:100%; min-height:58px; text-align:left; border-bottom:1px solid rgba(163,176,220,.13); transition:color .25s}
+  .past .mrow b{flex:1; font-family:var(--disp); font-stretch:condensed; font-size:21px; text-transform:uppercase; letter-spacing:.03em; font-weight:700}
+  .past .mrow span{font-size:14px; color:var(--chalk-dim)}
+  .past .mrow i{font-style:normal; font-size:26px; width:20px; text-align:center; color:var(--chalk-dim)}
+  .past .mrow.open{border-bottom-color:transparent}
+  .past .mrow.open b, .past .mrow.open i{color:var(--flag)}
+  .past .days{background:rgba(29,42,99,.38); border-radius:8px; padding:2px 12px; margin-bottom:8px}
+  .past .days.anim{animation:rise .4s var(--out) both}
+  .past .day{display:flex; align-items:center; width:100%; min-height:52px; text-align:left; border-bottom:1px solid rgba(163,176,220,.1)}
+  .past .day:last-child{border-bottom:0}
+  .past .day b{flex:1; font-weight:650; font-size:15px}
+  .past .day span{font-size:13px; color:var(--chalk-dim)}
+  .past .day i{font-style:normal; font-size:24px; color:var(--chalk-dim); margin-left:12px}
+
+  /* calendar */
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+  .cal-head h2{margin:0; font-size:26px}
+  .cal-head button{width:48px; height:48px; font-size:32px; line-height:1; color:var(--chalk-dim)}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center}
+  .cal-grid s{text-decoration:none; font-size:11px; color:var(--chalk-dim); padding-bottom:4px}
+  .cal-grid u{text-decoration:none; height:46px; border-radius:6px; display:grid; place-items:center; font-size:15px; color:var(--chalk-dim)}
+  .cal-grid button{height:46px; border-radius:6px; font-size:15px; font-weight:800; background:var(--flag); color:var(--flag-ink); transition:transform .22s var(--out)}
+  .cal-grid button:active{transform:scale(.88); transition-duration:.06s}
+  .cal-grid .today{box-shadow:inset 0 0 0 1px rgba(163,176,220,.5)}
+  .tr-list{margin:4px 0 16px}
+  .tr-list div{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid rgba(163,176,220,.13)}
+  .tr-list b{font-weight:650} .tr-list span{color:var(--chalk-dim); text-align:right}
+  .tr-names{color:var(--chalk-dim); font-size:15px; line-height:1.5; margin:6px 0 20px}
+
   /* before the first exercise */
   .empty{text-align:center; padding:26px 8px 10px}
   .empty svg{width:min(230px, 62vw); height:auto; display:block; margin:0 auto 18px}
@@ -1121,7 +1177,7 @@ function editHistoryDate(i){
     if(b.dataset.act==="save"){
       const v = document.getElementById("hd").value;
       if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
-      entry.date = v;
+      entry.date = v; openMonth = monthKey(v);
       S.history.sort((a,b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       save(); closeModal(); render();
     }
@@ -1200,9 +1256,25 @@ function showPlayerCard(pid){
     });
     h += '</div>';
   }
+  if(canEdit()) h += '<div class="hr"></div><div class="pc-edit">'
+     + '<label>Starting points<input type="number" inputmode="numeric" id="pcStart" value="'+Number(S.startingPoints[pid]||0)+'"></label>'
+     + '<div class="two"><button class="btn" data-act="rename">Rename</button><button class="btn danger" data-act="delete">Delete</button></div></div>';
   h += '<div class="hr"></div><button class="btn pri" data-close="1" style="width:100%">Close</button>';
   openModal(h);
-  document.querySelector("#modal .sheet").addEventListener("click", e => { if(e.target.dataset.close) closeModal(); });
+  const sheet = document.querySelector("#modal .sheet");
+  const start = sheet.querySelector("#pcStart");
+  if(start) start.addEventListener("change", () => {
+    S.startingPoints[pid] = parseInt(start.value,10)||0; save(); render();
+  });
+  sheet.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.close) closeModal();
+    if(b.dataset.act === "rename"){
+      const n = prompt("Player name", p.name);
+      if(n && n.trim()){ p.name = n.trim(); save(); render(); showPlayerCard(pid); }
+    }
+    if(b.dataset.act === "delete" && removePlayer(pid)){ closeModal(); render(); }
+  });
 }
 function showHelp(){
   openModal(
@@ -1343,6 +1415,84 @@ function viewNow(){
   return h;
 }
 
+let openMonth, monthJustOpened = false;
+const isoDate = iso => { const p = (iso||"").split("-"); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); };
+function pastTrainings(){
+  const groups = {};
+  S.history.forEach((t,i) => (groups[monthKey(t.date)] ||= []).push({t,i}));
+  const keys = Object.keys(groups).sort().reverse();
+  if(openMonth === undefined || (openMonth && !groups[openMonth])) openMonth = keys[0];
+  const thisYear = String(new Date().getFullYear());
+  let h = '<div class="past"><div class="ph"><h3>Past trainings</h3><button class="btn sm" id="openCal">'
+    + svgIcon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>') + 'Calendar</button></div>';
+  keys.forEach(k => {
+    const list = groups[k].slice().sort((a,b) => a.t.date < b.t.date ? 1 : -1);
+    const open = k === openMonth;
+    let name = isoDate(k+"-01").toLocaleDateString("en-GB", {month:"long"});
+    if(k.slice(0,4) !== thisYear) name += " " + k.slice(0,4);
+    h += '<button class="mrow'+(open?' open':'')+'" data-month="'+k+'" aria-expanded="'+open+'"><b>'+esc(name)+'</b><span>'
+      + list.length+' training'+(list.length===1?'':'s')+'</span><i>'+(open?'&minus;':'+')+'</i></button>';
+    if(open) h += '<div class="days'+(monthJustOpened?' anim':'')+'">' + list.map(({t,i}) => {
+      const n = attendedSet(t).size;
+      return '<button class="day" data-train="'+i+'"><b>'+esc(isoDate(t.date).toLocaleDateString("en-GB",{weekday:"short"})+" "+isoDate(t.date).getDate())
+        + '</b><span>'+n+' player'+(n===1?'':'s')+'</span><i>&rsaquo;</i></button>';
+    }).join('') + '</div>';
+  });
+  monthJustOpened = false;
+  return h + '</div>';
+}
+function showTraining(i){
+  const t = S.history[i]; if(!t) return;
+  let h = '<h2>'+esc(isoDate(t.date).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))+'</h2>';
+  const exs = (t.exercises||[]).filter(ex => ex.name);
+  if(exs.length) h += '<div class="tr-list">' + exs.map(ex => {
+    const w = new Set(winnersOf(ex));
+    const won = ex.teams.filter(x => w.has(x.id)).map(x => x.name).join(", ");
+    return '<div><b>'+esc(ex.name)+'</b><span>'+esc(won)+'</span></div>';
+  }).join('') + '</div>';
+  const names = [...attendedSet(t)].filter(id => S.roster.some(p => p.id === id)).map(playerName).sort((a,b) => a.localeCompare(b));
+  if(names.length) h += '<h3>'+names.length+' player'+(names.length===1?'':'s')+'</h3><p class="tr-names">'+esc(names.join(", "))+'</p>';
+  h += '<div class="row"><button class="btn" data-act="date" style="flex:1">Change date</button><button class="btn pri" data-act="close" style="flex:1">Close</button></div>';
+  openModal(h);
+  document.querySelector("#modal .sheet").addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if(!b) return;
+    if(b.dataset.act === "close") closeModal();
+    if(b.dataset.act === "date") editHistoryDate(i);
+  });
+}
+function showCalendar(ym){
+  const first = isoDate(ym+"-01"), y = first.getFullYear(), m = first.getMonth();
+  const days = new Date(y, m+1, 0).getDate(), lead = (first.getDay()+6) % 7;
+  const by = {};
+  S.history.forEach((t,i) => { if(monthKey(t.date) === ym) (by[+t.date.slice(8)] ||= []).push(i); });
+  let h = '<div class="cal-head"><button data-step="-1" aria-label="Previous month">&lsaquo;</button><h2>'
+    + esc(first.toLocaleDateString("en-GB",{month:"long",year:"numeric"}))
+    + '</h2><button data-step="1" aria-label="Next month">&rsaquo;</button></div><div class="cal-grid">'
+    + ['M','T','W','T','F','S','S'].map(d => '<s>'+d+'</s>').join('') + '<u></u>'.repeat(lead);
+  const today = todayISO();
+  for(let d = 1; d <= days; d++){
+    const cls = (ym+"-"+String(d).padStart(2,"0")) === today ? ' class="today"' : '';
+    h += by[d] ? '<button'+cls+' data-day="'+by[d].join(",")+'">'+d+'</button>' : '<u'+cls+'>'+d+'</u>';
+  }
+  h += '</div><div class="hr"></div><button class="btn pri" data-act="close" style="width:100%">Close</button>';
+  openModal(h);
+  document.querySelector("#modal .sheet").addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if(!b) return;
+    if(b.dataset.act === "close"){ closeModal(); return; }
+    if(b.dataset.step){
+      const d = new Date(y, m + +b.dataset.step, 1);
+      showCalendar(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); return;
+    }
+    if(b.dataset.day){
+      const ids = b.dataset.day.split(",").map(Number);
+      if(ids.length === 1){ showTraining(ids[0]); return; }
+      openModal('<h2>'+ids.length+' trainings</h2>' + ids.map((id,k) => '<button class="btn" data-pick="'+id+'" style="width:100%;margin-bottom:10px">Training '+(k+1)+' &middot; '+attendedSet(S.history[id]).size+' players</button>').join(''));
+      document.querySelector("#modal .sheet").addEventListener("click", e2 => {
+        const p = e2.target.closest("[data-pick]"); if(p) showTraining(+p.dataset.pick);
+      });
+    }
+  });
+}
 function viewExercises(){
   const E = canEdit();
   let h = '<div class="bar"><h1>Exercises</h1>'+(E && T().exercises.length?'<button class="btn sm pri" id="newEx">+ New</button>':'')+'</div>';
@@ -1373,17 +1523,7 @@ function viewExercises(){
   if(E && T().exercises.length)
     h += '<button class="btn pri wide endbtn" id="endTr">End training</button>';
 
-  if(E && S.history.length){
-    h += '<div class="hr"></div><div class="card"><h3>Banked trainings</h3>'
-       + '<div class="list">';
-    S.history.map((hh,i)=>({hh,i})).reverse().forEach(({hh,i})=>{
-      const n = (hh.exercises||[]).length;
-      h += '<div class="item"><div class="grow"><div class="nm">'+esc(niceDate(hh.date))+' <span class="small muted">'+esc(hh.date)+'</span></div>'
-         + '<div class="small muted">'+n+' exercise'+(n===1?'':'s')+' &middot; '+attendedSet(hh).size+' players</div></div>'
-         + '<button class="btn sm" data-hdate="'+i+'">Change date</button></div>';
-    });
-    h += '</div></div>';
-  }
+  if(E && S.history.length) h += pastTrainings();
 
   h += '<div class="hr"></div><div class="card">'
      + '<h3>Export</h3>'
@@ -1409,28 +1549,42 @@ function viewExercises(){
 function viewPlayers(){
   const E = canEdit();
   let h = '<div class="bar"><h1>Players</h1>'+(E?'<button class="btn sm pri" id="addP">+ Add</button>':'')+'</div>';
-  if(!S.roster.length){
-    h += '<div class="card muted">No players yet</div>';
-    return h;
-  }
+  if(!S.roster.length) return h + '<div class="card muted">No players yet</div>';
   const present = new Set(T().presentIds);
-  const att = seasonAttendance(), nT = S.history.length;
-  h += '<div class="list">';
-  S.roster.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
-    h += '<div class="item prow">'
-       + (E ? '<button class="pill '+(present.has(p.id)?'on':'')+'" data-here="'+p.id+'">'+(present.has(p.id)?'Here':'Away')+'</button>'
-            : '<span class="pill'+(present.has(p.id)?' on':'')+'">'+(present.has(p.id)?'Here':'Away')+'</span>')
-       + '<div class="grow nm" data-player="'+p.id+'">'+esc(p.name)+'</div>'
-       + (nT?'<span class="att">'+(att[p.id]||0)+'/'+nT+'</span>':'')
-       + (E ? '<label class="small muted">start</label>'
-            + '<input type="number" inputmode="numeric" style="width:64px" value="'+Number(S.startingPoints[p.id]||0)+'" data-start="'+p.id+'">'
-            + '<button class="btn sm" data-renp="'+p.id+'">✎</button>'
-            + '<button class="btn sm danger" data-delp="'+p.id+'">✕</button>'
-            : '<span class="small muted">start '+Number(S.startingPoints[p.id]||0)+'</span>')
-       + '</div>';
-  });
-  h += '</div><p class="small muted">Here today: '+present.size+' / '+S.roster.length+'</p>';
+  const list = S.roster.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const n = list.filter(p => present.has(p.id)).length;
+  h += '<div class="sq-count"><b>'+n+'</b><span>of '+list.length+' here today</span>'
+     + (E ? '<button id="selAll">'+(n === list.length ? 'Clear' : 'Select all')+'</button>' : '') + '</div>'
+     + '<div class="sq-meter">'+list.map((p,i) => '<i class="'+(i < n ? 'on' : '')+'"></i>').join('')+'</div>'
+     + '<div class="sq-grid">' + list.map(p => {
+         const on = present.has(p.id);
+         return '<button class="tile'+(on?' on':'')+'" '+(E ? 'data-here="'+p.id+'" aria-pressed="'+on+'"' : 'data-player="'+p.id+'"')
+           + '><i>'+esc((p.name.trim()[0]||"?").toUpperCase())+'</i><span>'+esc(p.name)+'</span></button>';
+       }).join('') + '</div>';
   return h;
+}
+function removePlayer(pid){
+  const p = S.roster.find(x=>x.id===pid); if(!p || !canEdit()) return false;
+  if(!confirm("Remove "+p.name+"? They stay in already-banked trainings but leave the roster and all current teams.")) return false;
+  S.roster = S.roster.filter(x=>x.id!==pid);
+  delete S.startingPoints[pid];
+  T().presentIds = T().presentIds.filter(x=>x!==pid);
+  T().exercises.forEach(ex => {
+    ex.teams.forEach(t => t.playerIds = t.playerIds.filter(x=>x!==pid));
+    if(ex.neutralIds) ex.neutralIds = ex.neutralIds.filter(x=>x!==pid);
+  });
+  save(); return true;
+}
+function bindHold(el, fn){
+  let t0 = 0, x = 0, y = 0, moved = false;
+  el.addEventListener("pointerdown", e => { t0 = Date.now(); x = e.clientX; y = e.clientY; moved = false; delete el.dataset.lp; });
+  el.addEventListener("pointermove", e => { if(Math.hypot(e.clientX-x, e.clientY-y) > 10) moved = true; });
+  el.addEventListener("pointercancel", () => { moved = true; });
+  el.addEventListener("pointerup", () => {
+    if(t0 && !moved && Date.now() - t0 > 450){ el.dataset.lp = "1"; setTimeout(fn, 60); }
+    t0 = 0;
+  });
+  el.addEventListener("contextmenu", e => { e.preventDefault(); if(!t0) fn(); });
 }
 
 function viewStandings(){
@@ -1591,7 +1745,15 @@ function wire(){
     on("lockBtn","click",lockApp);
     if(canEdit()){
       on("tDate","change",e=>{ T().date=e.target.value||todayISO(); save(); });
-      document.querySelectorAll("[data-hdate]").forEach(el=> el.addEventListener("click",()=>editHistoryDate(+el.dataset.hdate)));
+      document.querySelectorAll("[data-train]").forEach(el=> el.addEventListener("click",()=>showTraining(+el.dataset.train)));
+      document.querySelectorAll("[data-month]").forEach(el=> el.addEventListener("click",()=>{
+        openMonth = openMonth === el.dataset.month ? null : el.dataset.month;
+        monthJustOpened = !!openMonth; render();
+      }));
+      on("openCal","click",()=>{
+        const last = S.history.map(t => t.date).sort().pop();
+        showCalendar(monthKey(last || todayISO()));
+      });
       document.querySelectorAll("[data-del]").forEach(el=> el.addEventListener("click",()=>{ if(confirm("Delete this exercise?")) removeExercise(el.dataset.del); }));
       on("expDet","click",exportDetail);
       on("bk","click",exportBackup);
@@ -1610,26 +1772,18 @@ function wire(){
         n.split(",").map(x=>x.trim()).filter(Boolean).forEach(nm=> S.roster.push({id:uid(), name:nm}));
         save(); render();
       });
-      document.querySelectorAll("[data-here]").forEach(el=> el.addEventListener("click",()=>{
-        const id=el.dataset.here; const s=new Set(T().presentIds);
-        s.has(id)?s.delete(id):s.add(id); T().presentIds=[...s]; save(); render();
-      }));
-      document.querySelectorAll("[data-start]").forEach(el=> el.addEventListener("change",()=>{
-        S.startingPoints[el.dataset.start]=parseInt(el.value,10)||0; save();
-      }));
-      document.querySelectorAll("[data-renp]").forEach(el=> el.addEventListener("click",()=>{
-        const p=S.roster.find(x=>x.id===el.dataset.renp); const n=prompt("Player name", p.name);
-        if(n){ p.name=n.trim(); save(); render(); }
-      }));
-      document.querySelectorAll("[data-delp]").forEach(el=> el.addEventListener("click",()=>{
-        const p=S.roster.find(x=>x.id===el.dataset.delp);
-        if(!confirm("Remove "+p.name+"? They stay in already-banked trainings but leave the roster and all current teams.")) return;
-        S.roster=S.roster.filter(x=>x.id!==p.id);
-        delete S.startingPoints[p.id];
-        T().presentIds=T().presentIds.filter(x=>x!==p.id);
-        T().exercises.forEach(ex=> ex.teams.forEach(t=> t.playerIds=t.playerIds.filter(x=>x!==p.id)));
-        save(); render();
-      }));
+      document.querySelectorAll("[data-here]").forEach(el=>{
+        bindHold(el, ()=> showPlayerCard(el.dataset.here));
+        el.addEventListener("click",()=>{
+          if(el.dataset.lp){ delete el.dataset.lp; return; }
+          const id=el.dataset.here; const s=new Set(T().presentIds);
+          s.has(id)?s.delete(id):s.add(id); T().presentIds=[...s]; save(); render();
+        });
+      });
+      on("selAll","click",()=>{
+        const all = S.roster.every(p => T().presentIds.includes(p.id));
+        T().presentIds = all ? [] : S.roster.map(p => p.id); save(); render();
+      });
     }
   }
 
