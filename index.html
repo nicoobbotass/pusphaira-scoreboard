@@ -197,6 +197,40 @@
   .dlg.closing .dlg-box{transform:scale(.96); transition:transform .2s ease-in}
   .team{-webkit-touch-callout:none}
 
+  /* exercise header */
+  .xh{display:flex; align-items:center; gap:8px; margin-bottom:16px}
+  .xname{flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:50px; text-align:left; color:var(--chalk)}
+  .xname h2{margin:0; font-size:30px; font-style:italic; line-height:1.02; min-width:0; overflow-wrap:anywhere}
+  .xname svg{width:20px; height:20px; flex:none; color:var(--chalk-dim)}
+  .xico{width:50px; height:50px; flex:none; border-radius:50%; display:grid; place-items:center; background:rgba(5,9,24,.55); color:var(--chalk);
+    transition:transform .3s var(--spring), background .3s var(--out), color .3s, box-shadow .3s var(--out)}
+  .xico:active{transform:scale(.86); transition-duration:.07s}
+  .xico svg{width:23px; height:23px}
+  .xico.on{background:#ffc43d; color:#241900; box-shadow:0 0 22px rgba(255,196,61,.6)}
+
+  /* end game */
+  .card.endgame{border-color:rgba(255,196,61,.75);
+    background:linear-gradient(165deg, rgba(122,86,6,.6), rgba(10,16,42,.88) 58%);
+    animation:egGlow 2.6s ease-in-out infinite}
+  .page.enter > .card.endgame{animation:rise .6s var(--out) both, egGlow 2.6s .6s ease-in-out infinite}
+  @keyframes egGlow{
+    0%,100%{box-shadow:0 0 0 1px rgba(255,196,61,.25), 0 0 26px -10px rgba(255,196,61,.45)}
+    50%{box-shadow:0 0 0 1px rgba(255,196,61,.6), 0 0 48px -6px rgba(255,196,61,.75)}}
+  .eg{position:relative; overflow:hidden; display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:11px 14px; border-radius:6px;
+    background:linear-gradient(100deg, #f0a500, #ffd566 45%, #ffc43d); color:#241900;
+    font-family:var(--disp); font-stretch:condensed; text-transform:uppercase; box-shadow:0 4px 0 #9a6b00}
+  .eg svg{width:25px; height:25px; flex:none}
+  .eg b{flex:1; font-weight:800; font-style:italic; font-size:25px; letter-spacing:.04em; line-height:1}
+  .eg span{font-weight:700; font-size:17px; letter-spacing:.06em}
+  .eg::after{content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%);
+    transform:translateX(-110%); animation:egShine 3.4s var(--out) infinite}
+  @keyframes egShine{0%{transform:translateX(-110%)}38%,100%{transform:translateX(110%)}}
+  .eg-in .eg{animation:egStamp .6s var(--spring) both}
+  @keyframes egStamp{0%{opacity:0; transform:scale(1.35) rotate(-3deg)}100%{opacity:1; transform:none}}
+  .eg-in .eg svg, .eg-in .xico.on svg{animation:egCup .8s .2s var(--out) both}
+  @keyframes egCup{25%{transform:rotate(-18deg) scale(1.25)}55%{transform:rotate(14deg) scale(1.2)}80%{transform:rotate(-6deg)}}
+
   .row{display:flex; gap:8px; align-items:center}
   .row.wrap{flex-wrap:wrap}
   .spacer{flex:1}
@@ -211,7 +245,6 @@
   .card .card{box-shadow:none}
   .pill{padding:.45em .9em; min-height:42px; font-size:14.5px; color:var(--chalk-dim); --fill:#141e4b; --lip:#080d27}
   .pill.on{--fill:var(--flag); --lip:#86a610; color:var(--flag-ink)}
-  #egToggle.on{--fill:var(--redcard); --lip:#9c2633; color:#180104}
   .just{animation:pop .45s var(--spring)}
   @keyframes pop{from{transform:scale(.8)}}
 
@@ -1347,6 +1380,8 @@ function showHelp(){
 const svgIcon = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const ICO = {
   crown: svgIcon('<path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5Z" fill="currentColor"/>'),
+  people: svgIcon('<circle cx="9" cy="8" r="3.2"/><path d="M3.2 20c0-3.3 2.9-5.3 5.8-5.3s5.8 2 5.8 5.3"/><path d="M16.4 6.2a2.9 2.9 0 0 1 0 5.6M16.5 15.2c2.6.3 4.8 2.2 4.8 4.8"/>'),
+  pen: svgIcon('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>'),
   trophy: svgIcon('<path d="M7 4h10v3.5a5 5 0 0 1-10 0Z"/><path d="M7 5.5H4.2v1A3.2 3.2 0 0 0 7 9.7M17 5.5h2.8v1A3.2 3.2 0 0 1 17 9.7M9 20h6M12 13v7"/>'),
   image: svgIcon('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>'),
   share: svgIcon('<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
@@ -1384,6 +1419,7 @@ function nowEmpty(E){
          : '<div class="idle">No exercises yet today.</div>')
     + '</div>';
 }
+let egJust = null;
 function viewNow(){
   const ex = activeEx();
   const others = T().exercises;
@@ -1403,15 +1439,15 @@ function viewNow(){
 
   if(!ex) return h + nowEmpty(E);
 
-  h += '<div class="card">'
-     + '<div class="row wrap" style="margin-bottom:10px">'
-     + (E ? '<button class="btn sm" id="renEx">'+esc(ex.name)+'</button>'
-          : '<b>'+esc(ex.name)+'</b>')
-     + (E ? '<button class="pill '+(ex.endGame?'on':'')+'" id="egToggle">End game (3 pts)</button>'
-          : (ex.endGame?'<span class="tag">END GAME</span>':''))
-     + '<span class="spacer"></span>'
-     + (E ? '<button class="btn sm" id="lineups">Line-ups</button>' : '')
+  h += '<div class="card'+(ex.endGame?' endgame':'')+(ex.endGame && egJust === ex.id ? ' eg-in' : '')+'">'
+     + '<div class="xh">'
+     + (E ? '<button class="xname" id="renEx"><h2>'+esc(ex.name)+'</h2>'+ICO.pen+'</button>'
+            + '<button class="xico" id="lineups" aria-label="Line-ups">'+ICO.people+'</button>'
+            + '<button class="xico'+(ex.endGame?' on':'')+'" id="egToggle" aria-label="End game" aria-pressed="'+!!ex.endGame+'">'+ICO.trophy+'</button>'
+          : '<div class="xname"><h2>'+esc(ex.name)+'</h2></div>')
      + '</div>';
+  egJust = null;
+  if(ex.endGame) h += '<div class="eg">'+ICO.trophy+'<b>End game</b><span>3 pts</span></div>';
 
   const w = new Set(ex.finished ? winnersOf(ex) : []);
   h += '<div class="teams">';
@@ -1748,7 +1784,7 @@ function wire(){
         const cur=T().exercises.find(e=>e.id===ex.id);
         if(cur && n && n.trim()){ cur.name=n.trim(); save(); render(); }
       }); });
-      on("egToggle","click",()=>{ ex.endGame=!ex.endGame; save(); render(); });
+      on("egToggle","click",()=>{ ex.endGame=!ex.endGame; egJust = ex.endGame ? ex.id : null; save(); render(); });
       on("lineups","click",()=>editLineups(ex.id));
       on("addTeam","click",()=>{ addTeam(ex); save(); render(); });
       on("finishEx","click",async ()=>{
