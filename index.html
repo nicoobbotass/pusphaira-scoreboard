@@ -59,7 +59,7 @@
   button:focus-visible, select:focus-visible{outline:2px solid var(--flag); outline-offset:2px}
   input[type=text],input[type=number],input[type=date],input[type=password]{
     font:inherit; font-size:16px; color:var(--chalk); background:var(--field);
-    border:1px solid var(--turf-hi); border-radius:12px; padding:.6em .75em; width:100%;
+    border:1px solid var(--turf-hi); border-radius:4px; padding:.6em .75em; width:100%;
     -webkit-user-select:text; user-select:text; caret-color:var(--flag);
     transition:border-color .2s, box-shadow .25s var(--out);
   }
@@ -73,45 +73,44 @@
   .bar{display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap}
   .bar h1{font-size:46px; margin:0; flex:1; font-style:italic; line-height:.92}
 
-  /* slanted broadcast buttons: the shape lives on ::before, the press sweep on ::after */
+  /* square keys that press down */
   .btn, .pill, .chip{
-    --fill:rgba(163,176,220,.10); --edge:rgba(163,176,220,.34); --wipe:rgba(212,255,63,.22);
-    position:relative; isolation:isolate; background:none; border:0; border-radius:0;
-    display:inline-flex; align-items:center; justify-content:center; gap:.5em; color:var(--chalk);
-    font-family:var(--disp); font-stretch:condensed; font-weight:700; font-style:italic;
-    text-transform:uppercase; letter-spacing:.055em; line-height:1.1;
-    transition:transform .35s var(--spring), color .25s, opacity .25s;
+    --fill:#1d2a63; --lip:#0b1234;
+    position:relative; border:0; border-radius:3px; background:var(--fill); color:var(--chalk);
+    box-shadow:0 4px 0 var(--lip), inset 0 1px 0 rgba(255,255,255,.09);
+    display:inline-flex; align-items:center; justify-content:center; gap:.5em;
+    font-family:var(--disp); font-stretch:condensed; font-weight:700;
+    text-transform:uppercase; letter-spacing:.045em; line-height:1.1;
+    transition:transform .22s var(--out), box-shadow .22s var(--out), background .25s, color .25s, opacity .25s;
   }
-  .btn::before, .btn::after, .pill::before, .pill::after, .chip::before, .chip::after{
-    content:""; position:absolute; inset:0; z-index:-1; border-radius:3px; pointer-events:none;
-    transform:skewX(-14deg);
+  button.btn:active, button.pill:active, button.chip:active{
+    transform:translateY(3px); box-shadow:0 1px 0 var(--lip), inset 0 1px 0 rgba(255,255,255,.09); transition-duration:.06s;
   }
-  .btn::before, .pill::before, .chip::before{
-    background:var(--fill); box-shadow:inset 0 0 0 1px var(--edge);
-    transition:background .3s var(--out), box-shadow .3s var(--out);
-  }
-  .btn::after, .pill::after, .chip::after{
-    background:var(--wipe); transform:skewX(-14deg) scaleX(0); transform-origin:right;
-    transition:transform .45s var(--out);
-  }
-  button.btn:active::after, button.pill:active::after, button.chip:active::after{
-    transform:skewX(-14deg) scaleX(1); transform-origin:left; transition-duration:.14s;
-  }
-  @media (hover:hover){
-    button.btn:hover::after, button.pill:hover::after, button.chip:hover::after{transform:skewX(-14deg) scaleX(1); transform-origin:left}
-  }
-  button.btn:active, button.pill:active, button.chip:active{transform:scale(.95); transition-duration:.08s}
-  .btn{min-height:42px; padding:.5em .95em; font-size:14.5px; letter-spacing:.03em}
-  .btn svg{width:17px; height:17px; flex:none}
+  .btn{min-height:48px; padding:.5em 1em; font-size:16px}
+  .btn svg{width:19px; height:19px; flex:none}
   .btn:disabled{opacity:.4; cursor:default}
-  .btn.pri{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
-  .btn.ghost{--fill:rgba(163,176,220,.05)}
-  .btn.sm{padding:.4em .85em; font-size:13.5px; min-height:36px}
-  .btn.danger{--fill:rgba(255,85,102,.08); --edge:rgba(255,85,102,.5); --wipe:rgba(255,85,102,.25); color:var(--redcard)}
-  select.btn{
-    display:block; background:var(--turf-hi); color:var(--chalk);
-    clip-path:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
+  .btn.pri{--fill:var(--flag); --lip:#86a610; color:var(--flag-ink)}
+  .btn.ghost{--fill:#141e4b; --lip:#080d27}
+  .btn.sm{padding:.4em .85em; font-size:14.5px; min-height:42px}
+  .btn.danger{--fill:#321632; --lip:#150713; color:#ff7a87}
+  .btn.wide{display:flex; width:100%; min-height:56px; font-size:19px}
+  select.btn{display:block; width:auto}
+  #finishEx{flex:1 1 100%; order:-1; min-height:56px; font-size:19px}
+  #addTeam{flex:1 1 100%}
+  #delEx{flex:1 1 0}
+  .row > #newEx.ghost{flex:1 1 0}
+  #imgWeek, #imgMonth, #imgSeason, #expSum, #expDet, #syncNow, #bk, #rs, #lockBtn{flex:1 1 calc(50% - 4px); padding:.5em .5em}
+  .endbtn{margin:18px 0 8px}
+
+  /* before the first exercise */
+  .empty{text-align:center; padding:26px 8px 10px}
+  .empty svg{width:min(230px, 62vw); height:auto; display:block; margin:0 auto 18px}
+  .empty .spin{transform-origin:120px 120px; animation:spin 40s linear infinite}
+  .empty .ball{transform-origin:120px 120px; animation:bob 3.6s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{50%{transform:translateY(-7px) scale(1.03)}}
+  .empty h2{font-size:34px; font-style:italic; margin:0 0 8px}
+  .empty p{color:var(--chalk-dim); margin:0 auto 24px; max-width:28ch}
   .row{display:flex; gap:8px; align-items:center}
   .row.wrap{flex-wrap:wrap}
   .spacer{flex:1}
@@ -119,31 +118,29 @@
   .small{font-size:13px}
   .card{
     background:linear-gradient(165deg, rgba(31,45,98,.72), rgba(10,16,42,.82));
-    border:1px solid rgba(163,176,220,.16); border-radius:22px;
+    border:1px solid rgba(163,176,220,.16); border-radius:10px;
     padding:18px; margin-bottom:16px;
     box-shadow:0 18px 40px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
   }
   .card .card{box-shadow:none}
-  .pill{padding:.45em 1.05em; min-height:36px; font-size:14px; color:var(--chalk-dim); --fill:transparent}
-  .pill.on{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
-  #egToggle.on{--fill:var(--redcard); --edge:var(--redcard); color:#180104}
-  .just::before{animation:pop .5s var(--spring)}
-  @keyframes pop{from{transform:skewX(-14deg) scale(.55,.7); opacity:.2}}
+  .pill{padding:.45em .9em; min-height:42px; font-size:14.5px; color:var(--chalk-dim); --fill:#141e4b; --lip:#080d27}
+  .pill.on{--fill:var(--flag); --lip:#86a610; color:var(--flag-ink)}
+  #egToggle.on{--fill:var(--redcard); --lip:#9c2633; color:#180104}
+  .just{animation:pop .45s var(--spring)}
+  @keyframes pop{from{transform:scale(.8)}}
 
-  /* segmented period switch with a sliding thumb */
-  .seg{position:relative; isolation:isolate; display:grid; grid-template-columns:repeat(3,1fr); padding:4px; margin:0 5px 14px}
-  .seg::before, .seg::after{content:""; position:absolute; border-radius:3px}
-  .seg::after{inset:0; z-index:-2; background:rgba(5,9,24,.75); box-shadow:inset 0 0 0 1px var(--turf-hi); transform:skewX(-14deg)}
-  .seg::before{z-index:-1; top:4px; bottom:4px; left:4px; width:calc((100% - 8px)/3); background:var(--flag);
-    transform:translateX(calc(var(--i,0) * 100%)) skewX(-14deg); transition:transform .5s var(--out)}
-  .seg .pill, .seg .pill.on{--fill:transparent; --edge:transparent; --wipe:transparent; isolation:auto}
-  .seg .pill::before, .seg .pill::after{display:none}
+  /* period switch: plain tabs with a sliding underline */
+  .seg{position:relative; display:grid; grid-template-columns:repeat(3,1fr); margin-bottom:16px; box-shadow:inset 0 -1px 0 var(--turf-hi)}
+  .seg::before{content:""; position:absolute; bottom:0; left:0; height:3px; width:calc(100%/3); background:var(--flag);
+    transform:translateX(calc(var(--i,0) * 100%)); transition:transform .5s var(--out)}
+  .seg .pill, .seg .pill.on, .seg button.pill:active{background:none; box-shadow:none; transform:none; min-height:48px; font-size:16px}
+  .seg .pill.on{color:var(--chalk)}
 
   /* scoreboard */
   .teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:12px}
   .team{
     position:relative; text-align:center; overflow:hidden;
-    padding:18px 10px 16px; border-radius:20px;
+    padding:18px 10px 16px; border-radius:10px;
     border:1px solid color-mix(in srgb, var(--tc,#888) 70%, #fff 8%);
     background:
       linear-gradient(115deg, transparent 58%, color-mix(in srgb, var(--tc,#888) 28%, transparent) 58% 74%, transparent 74%),
@@ -169,11 +166,11 @@
   @keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
   .viewonly .team{cursor:default}
   .team .minus{
-    position:absolute; top:10px; right:14px; width:38px; height:32px; border-radius:3px; z-index:2;
-    background:rgba(5,9,24,.6); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); color:var(--chalk); font-weight:700; font-size:21px; line-height:1;
-    transform:skewX(-14deg); transition:transform .35s var(--spring), background .25s;
+    position:absolute; top:8px; right:8px; width:44px; height:40px; border-radius:3px; z-index:2;
+    background:rgba(5,9,24,.55); color:var(--chalk); font-weight:700; font-size:23px; line-height:1;
+    box-shadow:0 3px 0 rgba(0,0,0,.4); transition:transform .22s var(--out), box-shadow .22s var(--out);
   }
-  .team .minus:active{transform:skewX(-14deg) scale(.86); background:rgba(255,255,255,.22); transition-duration:.08s}
+  .team .minus:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.4); transition-duration:.06s}
   .team.win{border-color:var(--flag); box-shadow:0 14px 38px -10px rgba(212,255,63,.55), inset 0 0 0 1px var(--flag)}
   .team .crown{position:absolute; top:12px; left:12px; color:var(--flag); display:flex; animation:drop .7s var(--spring) both}
   .team .crown svg{width:26px; height:26px}
@@ -190,9 +187,9 @@
   .nm[data-player]{cursor:pointer}
   .item.head{font-weight:700; font-size:12px; color:var(--chalk-dim); border:0; padding-bottom:4px}
   .item.prow{gap:6px; padding:9px 0}
-  .item.prow .pill{padding:.42em .6em; min-width:58px}
+  .item.prow .pill{padding:.42em .4em; min-width:58px}
   .item.prow input[type=number]{width:48px !important; padding:.6em .2em; text-align:center; flex:none}
-  .item.prow .btn.sm{width:36px; padding:0; flex:none}
+  .item.prow .btn.sm{width:40px; padding:0; flex:none}
   @media (max-width:520px){ .item.prow label{display:none} }
   .team:has(.minus), .team:has(.crown){padding-top:50px}
   .rank{width:30px; text-align:center; font-family:var(--disp); font-stretch:condensed; font-variant-numeric:tabular-nums; font-weight:800; font-style:italic; font-size:22px; line-height:1.2; color:var(--chalk-dim)}
@@ -262,10 +259,10 @@
   .scrim.closing .sheet{transform:translateY(100%); transition:transform .28s ease-in}
   .sheet h2{font-size:30px; font-style:italic}
   .chips{display:flex; flex-wrap:wrap; gap:8px}
-  .chip{padding:.5em 1.05em; min-height:38px; font-size:14.5px; --fill:rgba(5,9,24,.5); --edge:var(--turf-hi)}
-  .chip.on{--fill:var(--flag); --edge:var(--flag); --wipe:rgba(255,255,255,.5); color:var(--flag-ink)}
+  .chip{padding:.5em .95em; min-height:44px; font-size:15px; --fill:#141e4b; --lip:#080d27}
+  .chip.on{--fill:var(--flag); --lip:#86a610; color:var(--flag-ink)}
   .chip.dim{opacity:.38}
-  .chip.away{opacity:.5; --edge:rgba(163,176,220,.7)}
+  .chip.away{opacity:.5; outline:1px dashed rgba(163,176,220,.7); outline-offset:2px}
   .hr{height:0; border-top:1px solid rgba(163,176,220,.15); margin:16px 0}
   .warnbar{background:rgba(255,85,102,.14); border:1px solid rgba(255,85,102,.55); color:var(--chalk);
     padding:11px 14px; border-radius:16px; margin-bottom:14px; font-size:14px}
@@ -277,6 +274,7 @@
   /* screen entrance, only when the screen changes */
   .page.enter > *{animation:rise .6s var(--out) both}
   .page.enter.swap > .bar, .page.enter.swap > .seg{animation:none}
+  .page.enter > .empty{animation-name:fade}
   .page.enter > :nth-child(3){animation-delay:.05s}
   .page.enter > :nth-child(4){animation-delay:.1s}
   .page.enter > :nth-child(5){animation-delay:.15s}
@@ -1238,6 +1236,18 @@ function celebrate(){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+function emptyState(E){
+  return '<div class="empty"><svg viewBox="0 0 240 240" aria-hidden="true">'
+    + '<g fill="none" stroke="#2f6bff" stroke-opacity=".55" stroke-width="2"><circle cx="120" cy="120" r="112"/><path d="M120 0V240"/></g>'
+    + '<circle class="spin" cx="120" cy="120" r="88" fill="none" stroke="#d4ff3f" stroke-width="3" stroke-dasharray="2 16" stroke-linecap="round"/>'
+    + '<g class="ball"><circle cx="120" cy="120" r="58" fill="#f8faff"/>'
+    + '<path fill="#050918" d="M120 91L148 111L137 144H103L92 111Z"/>'
+    + '<g stroke="#050918" stroke-width="5" stroke-linecap="round"><path d="M120 91V64M148 111L174 102M137 144L153 167M103 144L87 167M92 111L66 102"/></g>'
+    + '<circle cx="120" cy="120" r="58" fill="none" stroke="#050918" stroke-width="4"/></g></svg>'
+    + '<h2>Ready for kick-off</h2>'
+    + '<p>'+(E ? 'Add the first exercise of today&rsquo;s training and start scoring.' : 'No exercises yet today. Scores will show up here.')+'</p>'
+    + (E ? '<button class="btn pri wide" id="newEx">New exercise</button>' : '') + '</div>';
+}
 function viewNow(){
   const ex = activeEx();
   const others = T().exercises;
@@ -1255,11 +1265,7 @@ function viewNow(){
 
   const E = canEdit();
 
-  if(!ex){
-    h += '<div class="card"><p class="muted">Nothing on the board yet.'+(E?' Add a drill to start scoring.':'')+'</p>'
-       + (E?'<button class="btn pri" id="newEx">+ New exercise</button>':'')+'</div>';
-    return h;
-  }
+  if(!ex) return h + emptyState(E);
 
   h += '<div class="card">'
      + '<div class="row wrap" style="margin-bottom:10px">'
@@ -1310,20 +1316,20 @@ function viewNow(){
 
   if(E)
     h += '<div class="row wrap"><button class="btn ghost" id="newEx">+ New exercise</button>'
-       + '<span class="spacer"></span><button class="btn ghost danger" id="delEx">Delete this exercise</button></div>';
+       + '<button class="btn ghost danger" id="delEx">Delete</button></div>';
   return h;
 }
 
 function viewExercises(){
   const E = canEdit();
-  let h = '<div class="bar"><h1>Exercises</h1>'+(E?'<button class="btn sm pri" id="newEx">+ New</button>':'')+'</div>';
+  let h = '<div class="bar"><h1>Exercises</h1>'+(E && T().exercises.length?'<button class="btn sm pri" id="newEx">+ New</button>':'')+'</div>';
   h += '<div class="card"><label class="small muted">Training date</label>'
      + (E ? '<input type="date" id="tDate" value="'+T().date+'">'
           : '<div style="margin-top:4px;font-weight:600">'+esc(niceDate(T().date))+'</div>')
      + '</div>';
 
   if(!T().exercises.length){
-    h += '<div class="card muted">No drills on the board'+(E?'. Tap <b>+ New</b> to add one.':' yet.')+'</div>';
+    h += emptyState(E);
   }else{
     h += '<div class="list">';
     T().exercises.forEach(ex=>{
@@ -1341,6 +1347,9 @@ function viewExercises(){
     h += '</div>';
   }
 
+  if(E && T().exercises.length)
+    h += '<button class="btn pri wide endbtn" id="endTr">End training</button>';
+
   if(E && S.history.length){
     h += '<div class="hr"></div><div class="card"><h3>Banked trainings</h3>'
        + '<p class="small muted" style="margin-top:0">Logged under the wrong day? Change its date and the points move to the right week and month.</p>'
@@ -1355,7 +1364,7 @@ function viewExercises(){
   }
 
   h += '<div class="hr"></div><div class="card">'
-     + '<h3>'+(E?'Export &amp; end':'Export')+'</h3>'
+     + '<h3>Export</h3>'
      + '<div class="row wrap">'
      + '<button class="btn" id="imgWeek">'+ICO.image+'Week image</button>'
      + '<button class="btn" id="imgMonth">'+ICO.image+'Month image</button>'
@@ -1368,8 +1377,6 @@ function viewExercises(){
      + (E?'<button class="btn ghost" id="bk">Backup JSON</button>'
          + '<button class="btn ghost" id="rs">Restore</button>':'')
      + (auth?'<button class="btn ghost" id="lockBtn">Lock</button>':'')
-     + '<span class="spacer"></span>'
-     + (E?'<button class="btn pri" id="endTr">End training</button>':'')
      + '</div>'
      + '<p class="small muted" style="margin-bottom:0">Sync <b>'+cloudLabel()+'</b>'
      +   (syncNote?'. '+esc(syncNote):'')+'.</p>'
