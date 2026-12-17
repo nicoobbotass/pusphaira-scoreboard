@@ -178,15 +178,6 @@
   .tr-list b{font-weight:650} .tr-list span{color:var(--chalk-dim); text-align:right}
   .tr-names{color:var(--chalk-dim); font-size:15px; line-height:1.5; margin:6px 0 20px}
 
-  /* before the first exercise */
-  .empty{text-align:center; padding:26px 8px 10px}
-  .empty svg{width:min(230px, 62vw); height:auto; display:block; margin:0 auto 18px}
-  .empty .spin{transform-origin:120px 120px; animation:spin 40s linear infinite}
-  .empty .ball{transform-origin:120px 120px; animation:bob 3.6s ease-in-out infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes bob{50%{transform:translateY(-7px) scale(1.03)}}
-  .empty h2{font-size:34px; font-style:italic; margin:0 0 24px}
-  .empty p{color:var(--chalk-dim); margin:0 auto 24px; max-width:28ch}
   .row{display:flex; gap:8px; align-items:center}
   .row.wrap{flex-wrap:wrap}
   .spacer{flex:1}
@@ -242,11 +233,12 @@
   @keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
   .viewonly .team{cursor:default}
   .team .minus{
-    position:absolute; top:8px; right:8px; width:44px; height:40px; border-radius:3px; z-index:2;
-    background:rgba(5,9,24,.55); color:var(--chalk); font-weight:700; font-size:23px; line-height:1;
-    box-shadow:0 3px 0 rgba(0,0,0,.4); transition:transform .22s var(--out), box-shadow .22s var(--out);
+    position:absolute; left:0; right:0; bottom:0; height:46px; z-index:2;
+    background:rgba(5,9,24,.3); border-top:1px solid rgba(255,255,255,.12); color:rgba(243,246,255,.7);
+    font-family:var(--disp); font-stretch:condensed; font-weight:700; font-size:21px; letter-spacing:.06em; line-height:1;
+    transition:background .25s var(--out), color .25s;
   }
-  .team .minus:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.4); transition-duration:.06s}
+  .team .minus:active{background:rgba(255,255,255,.16); color:#fff; transition-duration:.06s}
   .team.win{border-color:var(--flag); box-shadow:0 14px 38px -10px rgba(212,255,63,.55), inset 0 0 0 1px var(--flag)}
   .team .crown{position:absolute; top:12px; left:12px; color:var(--flag); display:flex; animation:drop .7s var(--spring) both}
   .team .crown svg{width:26px; height:26px}
@@ -267,7 +259,8 @@
   .item.prow input[type=number]{width:48px !important; padding:.6em .2em; text-align:center; flex:none}
   .item.prow .btn.sm{width:40px; padding:0; flex:none}
   @media (max-width:520px){ .item.prow label{display:none} }
-  .team:has(.minus), .team:has(.crown){padding-top:50px}
+  .team:has(.minus){padding-bottom:58px}
+  .team:has(.crown){padding-top:50px}
   .rank{width:30px; text-align:center; font-family:var(--disp); font-stretch:condensed; font-variant-numeric:tabular-nums; font-weight:800; font-style:italic; font-size:22px; line-height:1.2; color:var(--chalk-dim)}
   .ladder .item{isolation:isolate}
   .ladder .item::before{content:""; position:absolute; z-index:-1; left:0; top:4px; bottom:4px; width:calc(var(--w,0) * 1%);
@@ -350,7 +343,6 @@
   /* screen entrance, only when the screen changes */
   .page.enter > *{animation:rise .6s var(--out) both}
   .page.enter.swap > .bar, .page.enter.swap > .seg{animation:none}
-  .page.enter > .empty{animation-name:fade}
   .page.enter > :nth-child(3){animation-delay:.05s}
   .page.enter > :nth-child(4){animation-delay:.1s}
   .page.enter > :nth-child(5){animation-delay:.15s}
@@ -387,7 +379,7 @@
 
 <div class="nav" id="nav">
   <button data-go="now"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 13V8.5M9.5 3h5M18.6 5.6l1.2 1.2"/></svg></span>Now</button>
-  <button data-go="exercises"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h4"/></svg></span>Exercises</button>
+  <button data-go="exercises"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h4"/></svg></span>Training</button>
   <button data-go="players"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 20c0-3.3 2.9-5.3 5.8-5.3s5.8 2 5.8 5.3"/><path d="M16.4 6.2a2.9 2.9 0 0 1 0 5.6M16.5 15.2c2.6.3 4.8 2.2 4.8 4.8"/></svg></span>Players</button>
   <button data-go="standings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v3.5a5 5 0 0 1-10 0Z"/><path d="M7 5.5H4.2v1A3.2 3.2 0 0 0 7 9.7M17 5.5h2.8v1A3.2 3.2 0 0 1 17 9.7M9.6 14.5h4.8M9 20h6M12 14.5V20"/></svg></span>Standings</button>
 </div>
@@ -433,7 +425,7 @@ function weekName(k){
   return f(mon) + " – " + f(sun);
 }
 
-function newTraining(){ return { date: todayISO(), presentIds: [], exercises: [] }; }
+function newTraining(){ return { date: todayISO(), dateSetOn: todayISO(), presentIds: [], exercises: [] }; }
 function defaultState(){
   return {
     version:1,
@@ -677,6 +669,12 @@ function cloudInit(){
 
 /* ---------- model helpers ---------- */
 const T = () => S.training;
+// Saved locally only: bumping updatedAt here would let a stale device overwrite the cloud just by opening.
+function freshenDate(){
+  const t = T(), d = todayISO();
+  if(t.exercises.length || t.dateSetOn === d) return false;
+  t.date = d; t.dateSetOn = d; saveLocal(); return true;
+}
 const activeEx = () => T().exercises.find(e => e.id === S.activeExerciseId) || null;
 const playerName = id => (S.roster.find(p=>p.id===id)||{}).name || "?";
 const pointsForWin = ex => ex.endGame ? 3 : 1;
@@ -826,6 +824,7 @@ let flashTeam = null;   // team id whose score should flip on the next Now rende
 /* ---------- mutations ---------- */
 function addExercise(){
   if(!canEdit()) return;
+  freshenDate();
   const n = T().exercises.length + 1;
   const ex = { id:uid(), name:"Exercise "+n, endGame:false, finished:false, manualWinnerIds:[], neutralIds:[], teams:[] };
   addTeam(ex); addTeam(ex);
@@ -1323,17 +1322,6 @@ function celebrate(){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-function emptyState(E){
-  return '<div class="empty"><svg viewBox="0 0 240 240" aria-hidden="true">'
-    + '<g fill="none" stroke="#2f6bff" stroke-opacity=".55" stroke-width="2"><circle cx="120" cy="120" r="112"/><path d="M120 0V240"/></g>'
-    + '<circle class="spin" cx="120" cy="120" r="88" fill="none" stroke="#d4ff3f" stroke-width="3" stroke-dasharray="2 16" stroke-linecap="round"/>'
-    + '<g class="ball"><circle cx="120" cy="120" r="58" fill="#f8faff"/>'
-    + '<path fill="#050918" d="M120 91L148 111L137 144H103L92 111Z"/>'
-    + '<g stroke="#050918" stroke-width="5" stroke-linecap="round"><path d="M120 91V64M148 111L174 102M137 144L153 167M103 144L87 167M92 111L66 102"/></g>'
-    + '<circle cx="120" cy="120" r="58" fill="none" stroke="#050918" stroke-width="4"/></g></svg>'
-    + '<h2>Ready for kick-off</h2>'
-    + (E ? '<button class="btn pri wide" id="newEx">New exercise</button>' : '') + '</div>';
-}
 function nowEmpty(E){
   const present = new Set(T().presentIds);
   const n = S.roster.filter(p => present.has(p.id)).length;
@@ -1379,7 +1367,7 @@ function viewNow(){
   ex.teams.forEach(t=>{
     h += '<div class="team'+(w.has(t.id)?' win':'')+'" style="--tc:'+t.color+'" data-team="'+t.id+'">'
        + (w.has(t.id)?'<span class="crown">'+ICO.crown+'</span>':'')
-       + ((ex.finished||!E)?'':'<button class="minus" data-minus="'+t.id+'">&minus;</button>')
+       + ((ex.finished||!E)?'':'<button class="minus" data-minus="'+t.id+'" aria-label="Take one point off">&minus;1</button>')
        + '<div class="name">'+esc(t.name)+'</div>'
        + '<div class="score'+(flashTeam===t.id?' bump':'')+'">'+t.score+'</div>'
        + (ex.finished?'<div class="small muted">'+(w.has(t.id)?('+'+pointsForWin(ex)+' pts each'):'&nbsp;')+'</div>':'')
@@ -1495,15 +1483,13 @@ function showCalendar(ym){
 }
 function viewExercises(){
   const E = canEdit();
-  let h = '<div class="bar"><h1>Exercises</h1>'+(E && T().exercises.length?'<button class="btn sm pri" id="newEx">+ New</button>':'')+'</div>';
+  let h = '<div class="bar"><h1>Training</h1></div>';
   h += '<div class="card"><label class="small muted">Training date</label>'
      + (E ? '<input type="date" id="tDate" value="'+T().date+'">'
           : '<div style="margin-top:4px;font-weight:600">'+esc(niceDate(T().date))+'</div>')
      + '</div>';
 
-  if(!T().exercises.length){
-    h += emptyState(E);
-  }else{
+  if(T().exercises.length){
     h += '<div class="list">';
     T().exercises.forEach(ex=>{
       const w = new Set(winnersOf(ex));
@@ -1657,7 +1643,11 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-here], #egToggle, #incToday");
   justTapped = !t ? null : t.id ? "#"+t.id : '[data-here="'+t.dataset.here+'"]';
 }, true);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && freshenDate()) render();
+});
 function render(){
+  freshenDate();
   document.body.classList.toggle("viewonly", !canEdit());
   const app = document.getElementById("app");
   const v = S.ui.view;
@@ -1744,7 +1734,7 @@ function wire(){
     on("syncNow","click",()=>{ if(pushPending) cloudFlush(); else cloudPull(); });
     on("lockBtn","click",lockApp);
     if(canEdit()){
-      on("tDate","change",e=>{ T().date=e.target.value||todayISO(); save(); });
+      on("tDate","change",e=>{ T().date=e.target.value||todayISO(); T().dateSetOn=todayISO(); save(); render(); });
       document.querySelectorAll("[data-train]").forEach(el=> el.addEventListener("click",()=>showTraining(+el.dataset.train)));
       document.querySelectorAll("[data-month]").forEach(el=> el.addEventListener("click",()=>{
         openMonth = openMonth === el.dataset.month ? null : el.dataset.month;
