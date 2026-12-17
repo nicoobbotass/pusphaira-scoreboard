@@ -102,6 +102,26 @@
   #imgWeek, #imgMonth, #imgSeason, #expSum, #expDet, #syncNow, #bk, #rs, #lockBtn{flex:1 1 calc(50% - 4px); padding:.5em .5em}
   .endbtn{margin:18px 0 8px}
 
+  /* Now, before the first exercise: a pitch with kick-off on the centre spot */
+  .kick{position:relative; border:2px solid rgba(212,255,63,.4); border-radius:6px;
+    height:calc(100vh - 222px); height:calc(100dvh - 222px - var(--safe-t) - var(--safe-b)); min-height:460px; max-height:680px;
+    background:repeating-linear-gradient(180deg, rgba(47,107,255,.10) 0 12.5%, rgba(47,107,255,.04) 12.5% 25%)}
+  .kick svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+  .kick .go{position:absolute; z-index:1; left:50%; top:50%; width:178px; height:178px; margin:-89px 0 0 -89px; border-radius:50%;
+    background:var(--flag); color:var(--flag-ink); box-shadow:0 6px 0 #86a610, 0 0 70px rgba(212,255,63,.35);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    font-family:var(--disp); font-stretch:condensed; font-weight:800; font-style:italic; font-size:27px; line-height:1; letter-spacing:.03em; text-transform:uppercase;
+    transition:transform .25s var(--out), box-shadow .25s var(--out)}
+  .kick .go i{font-style:normal; font-size:64px; line-height:.8; font-weight:600}
+  .kick .go:active{transform:translateY(5px) scale(.97); box-shadow:0 1px 0 #86a610, 0 0 40px rgba(212,255,63,.25); transition-duration:.07s}
+  .kick .go::after{content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--flag); pointer-events:none; animation:ping 2.8s var(--out) infinite}
+  @keyframes ping{0%{opacity:.7; transform:scale(1)}70%,100%{opacity:0; transform:scale(1.38)}}
+  .kick .here{position:absolute; z-index:1; left:12px; right:12px; top:calc(50% + 116px); min-height:48px;
+    display:flex; align-items:center; justify-content:center; gap:.3em; color:var(--chalk-dim); font-size:16px}
+  .kick .here b{color:var(--flag)}
+  .kick .idle{position:absolute; z-index:1; left:20px; right:20px; top:50%; transform:translateY(-50%); text-align:center;
+    background:var(--turf-lo); border-radius:6px; padding:18px; color:var(--chalk-dim)}
+
   /* before the first exercise */
   .empty{text-align:center; padding:26px 8px 10px}
   .empty svg{width:min(230px, 62vw); height:auto; display:block; margin:0 auto 18px}
@@ -1248,6 +1268,17 @@ function emptyState(E){
     + '<p>'+(E ? 'Add the first exercise of today&rsquo;s training and start scoring.' : 'No exercises yet today. Scores will show up here.')+'</p>'
     + (E ? '<button class="btn pri wide" id="newEx">New exercise</button>' : '') + '</div>';
 }
+function nowEmpty(E){
+  const present = new Set(T().presentIds);
+  const n = S.roster.filter(p => present.has(p.id)).length;
+  const line = '<b>'+n+'</b> player'+(n===1?'':'s')+' here today';
+  return '<div class="kick">'
+    + '<svg viewBox="0 0 340 600" preserveAspectRatio="none" fill="none" stroke="#d4ff3f" stroke-opacity=".35" stroke-width="2" aria-hidden="true">'
+    + '<path d="M0 300H340M80 0V95H260V0M130 0V38H210V0M80 600V505H260V600M130 600V562H210V600M130 95Q170 135 210 95M130 505Q170 465 210 505"/></svg>'
+    + (E ? '<button class="go" id="newEx"><i>+</i>New<br>exercise</button><button class="here" id="toPlayers">'+line+'</button>'
+         : '<div class="idle">No exercises yet today.</div>')
+    + '</div>';
+}
 function viewNow(){
   const ex = activeEx();
   const others = T().exercises;
@@ -1265,7 +1296,7 @@ function viewNow(){
 
   const E = canEdit();
 
-  if(!ex) return h + emptyState(E);
+  if(!ex) return h + nowEmpty(E);
 
   h += '<div class="card">'
      + '<div class="row wrap" style="margin-bottom:10px">'
@@ -1537,6 +1568,7 @@ function wire(){
 
   on("helpBtn","click",showHelp);
   on("newEx","click",addExercise);
+  on("toPlayers","click",()=>go("players"));
 
   // NOW view
   const ex = activeEx();
