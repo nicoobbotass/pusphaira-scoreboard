@@ -1,6 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0b1220"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#3b82f6" stroke-width="28"/>
-  <path d="M256 150 l32 46 h-64 z M256 362 l32 -46 h-64 z M150 256 l46 32 v-64 z M362 256 l-46 32 v-64 z" fill="#3b82f6"/>
-  <circle cx="256" cy="256" r="40" fill="#f4f5f7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="light" cx="0.12" cy="0.02" r="1.05">
+      <stop offset="0" stop-color="#1e4fd6"/>
+      <stop offset="0.55" stop-color="#0b1848"/>
+      <stop offset="1" stop-color="#050918"/>
+    </radialGradient>
+    <linearGradient id="volt" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#ecff8f"/>
+      <stop offset="0.35" stop-color="#d4ff3f"/>
+      <stop offset="1" stop-color="#a9dc12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#light)"/>
+  <path d="M392 0H446L190 512H136Z" fill="#2f6bff" opacity=".22"/>
+  <path d="M466 0H490L234 512H210Z" fill="#2f6bff" opacity=".16"/>
+  <g transform="translate(256 256) skewX(-12) translate(-274 -256)">
+    <path d="M144 96H294A116 116 0 0 1 294 328H238V416H144Z" fill="#000" opacity=".35" transform="translate(10 14)"/>
+    <path d="M144 96H294A116 116 0 0 1 294 328H238V416H144Z" fill="url(#volt)"/>
+    <circle cx="288" cy="212" r="76" fill="#050918"/>
+  </g>
+  <g transform="translate(276 212)">
+    <circle r="59" fill="#f3f6ff"/>
+    <path d="M0-24L23-7L14 20H-14L-23-7Z" fill="#050918"/>
+    <g stroke="#050918" stroke-width="7" stroke-linecap="round">
+      <path d="M0-24V-55M23-7L53-17M14 20L33 47M-14 20L-33 47M-23-7L-53-17"/>
+    </g>
+  </g>
 </svg>
