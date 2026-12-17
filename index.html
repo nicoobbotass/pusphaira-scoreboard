@@ -284,44 +284,37 @@
   .seg .pill, .seg .pill.on, .seg button.pill:active{background:none; box-shadow:none; transform:none; min-height:48px; font-size:16px}
   .seg .pill.on{color:var(--chalk)}
 
-  /* scoreboard */
-  .teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:12px}
+  /* scoreboard: one bar per team, filled relative to the leader */
+  .teams{display:flex; flex-direction:column; gap:8px}
   .team{
-    position:relative; text-align:center; overflow:hidden;
-    padding:18px 10px 16px; border-radius:10px;
-    border:1px solid color-mix(in srgb, var(--tc,#888) 70%, #fff 8%);
-    background:
-      linear-gradient(115deg, transparent 58%, color-mix(in srgb, var(--tc,#888) 28%, transparent) 58% 74%, transparent 74%),
-      linear-gradient(175deg, color-mix(in srgb, var(--tc,#888) 62%, #050918), color-mix(in srgb, var(--tc,#888) 18%, #050918));
-    box-shadow:0 16px 34px -16px color-mix(in srgb, var(--tc,#888) 90%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
-    min-height:172px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-    cursor:pointer; transition:transform .4s var(--spring);
+    position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; gap:12px;
+    min-height:98px; padding:8px 24px 8px 12px; border-radius:999px; background:rgba(29,42,99,.3);
+    box-shadow:inset 0 0 0 1px transparent; cursor:pointer; -webkit-touch-callout:none; touch-action:pan-y;
+    transition:transform .35s var(--spring), box-shadow .35s var(--out);
   }
-  body:not(.viewonly) .team:active{transform:scale(.955); transition-duration:.08s}
-  .team .name{font-family:var(--disp); font-stretch:condensed; font-weight:700; font-size:19px; text-transform:uppercase; letter-spacing:.04em; word-break:break-word; padding:0 28px; line-height:1.05}
-  .team .score{
-    position:relative; font-family:var(--disp); font-stretch:condensed; font-weight:800; font-style:italic;
-    font-size:104px; line-height:.95; font-variant-numeric:tabular-nums; color:#fff;
-    padding:0 .12em; text-shadow:0 8px 24px rgba(0,0,0,.55);
-  }
-  .team .score.bump{animation:roll .55s var(--out)}
-  @keyframes roll{0%{transform:translateY(55%) scale(.8); opacity:0}100%{transform:none; opacity:1}}
-  .team:has(.score.bump)::after{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.28) 48%, transparent 66%);
-    animation:sheen .65s var(--out) forwards;
-  }
-  @keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .team::before{content:""; position:absolute; z-index:-1; inset:0; right:auto; width:var(--w,0%); border-radius:999px;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--tc,#888) 14%, transparent), color-mix(in srgb, var(--tc,#888) 48%, transparent));
+    transition:width .6s var(--out)}
+  body:not(.viewonly) .team:active{transform:scale(.97); transition-duration:.08s}
   .viewonly .team{cursor:default}
-  .team .minus{
-    position:absolute; left:0; right:0; bottom:0; height:46px; z-index:2;
-    background:rgba(5,9,24,.3); border-top:1px solid rgba(255,255,255,.12); color:rgba(243,246,255,.7);
-    font-family:var(--disp); font-stretch:condensed; font-weight:700; font-size:21px; letter-spacing:.06em; line-height:1;
-    transition:background .25s var(--out), color .25s;
+  .team .tinfo{flex:1; min-width:0; padding-left:6px}
+  .team .minus + .tinfo, .team .crown + .tinfo{padding-left:0}
+  .team .name{font-weight:650; font-size:17px; line-height:1.2; overflow-wrap:anywhere}
+  .team .won{font-size:12.5px; color:var(--flag); font-weight:650; margin-top:2px}
+  .team .score{
+    font-family:var(--disp); font-stretch:condensed; font-weight:800; font-style:italic;
+    font-size:76px; line-height:1; font-variant-numeric:tabular-nums; color:#fff; padding-right:4px;
   }
-  .team .minus:active{background:rgba(255,255,255,.16); color:#fff; transition-duration:.06s}
-  .team.win{border-color:var(--flag); box-shadow:0 14px 38px -10px rgba(212,255,63,.55), inset 0 0 0 1px var(--flag)}
-  .team .crown{position:absolute; top:12px; left:12px; color:var(--flag); display:flex; animation:drop .7s var(--spring) both}
+  .team .score.bump{animation:roll .5s var(--out)}
+  @keyframes roll{0%{transform:translateY(40%) scale(.8); opacity:0}100%{transform:none; opacity:1}}
+  .team .minus, .team .crown{width:52px; height:52px; flex:none; border-radius:50%; display:grid; place-items:center}
+  .team .minus{
+    background:rgba(5,9,24,.55); color:var(--chalk-dim); font-family:var(--disp); font-stretch:condensed; font-weight:700; font-size:20px; line-height:1;
+    transition:transform .3s var(--spring), background .25s, color .25s;
+  }
+  .team .minus:active{transform:scale(.84); background:rgba(255,255,255,.16); color:#fff; transition-duration:.07s}
+  .team.win{box-shadow:inset 0 0 0 1.5px var(--flag), 0 10px 28px -14px rgba(212,255,63,.7)}
+  .team .crown{background:var(--flag); color:var(--flag-ink); animation:drop .7s var(--spring) both}
   .team .crown svg{width:26px; height:26px}
   @keyframes drop{from{opacity:0; transform:translateY(-22px) rotate(-30deg)}}
   .wonline svg{width:18px; height:18px; color:var(--flag); vertical-align:-3px; margin-right:4px}
@@ -340,8 +333,6 @@
   .item.prow input[type=number]{width:48px !important; padding:.6em .2em; text-align:center; flex:none}
   .item.prow .btn.sm{width:40px; padding:0; flex:none}
   @media (max-width:520px){ .item.prow label{display:none} }
-  .team:has(.minus){padding-bottom:58px}
-  .team:has(.crown){padding-top:50px}
   .rank{width:30px; text-align:center; font-family:var(--disp); font-stretch:condensed; font-variant-numeric:tabular-nums; font-weight:800; font-style:italic; font-size:22px; line-height:1.2; color:var(--chalk-dim)}
   .ladder .item{isolation:isolate}
   .ladder .item::before{content:""; position:absolute; z-index:-1; left:0; top:4px; bottom:4px; width:calc(var(--w,0) * 1%);
@@ -458,9 +449,6 @@
   select.btn{border-radius:999px}
   input[type=text], input[type=number], input[type=date], input[type=password], .lu-search input[type=text]{border-radius:999px}
   .card{border-radius:26px}
-  .team{border-radius:26px}
-  .team .minus{left:10px; right:10px; bottom:10px; height:42px; border:0; border-radius:999px; background:rgba(5,9,24,.42)}
-  .team:has(.minus){padding-bottom:62px}
   .tile{border-radius:999px}
   .tile i{border-radius:50%}
   .lu-tab{border-radius:22px; box-shadow:inset 0 0 0 1.5px var(--k)}
@@ -1541,13 +1529,16 @@ function viewNow(){
 
   const w = new Set(ex.finished ? winnersOf(ex) : []);
   h += '<div class="teams">';
+  const best = Math.max(0, ...ex.teams.map(t => t.score));
   ex.teams.forEach(t=>{
-    h += '<div class="team'+(w.has(t.id)?' win':'')+'" style="--tc:'+t.color+'" data-team="'+t.id+'">'
-       + (w.has(t.id)?'<span class="crown">'+ICO.crown+'</span>':'')
-       + ((ex.finished||!E)?'':'<button class="minus" data-minus="'+t.id+'" aria-label="Take one point off">&minus;1</button>')
-       + '<div class="name">'+esc(t.name)+'</div>'
+    const won = w.has(t.id);
+    h += '<div class="team'+(won?' win':'')+'" style="--tc:'+t.color+';--w:'+(best ? Math.round(t.score/best*1000)/10 : 0)+'%" data-team="'+t.id+'">'
+       + (won ? '<span class="crown">'+ICO.crown+'</span>'
+          : (ex.finished||!E) ? '' : '<button class="minus" data-minus="'+t.id+'" aria-label="Take one point off">&minus;1</button>')
+       + '<div class="tinfo"><div class="name">'+esc(t.name)+'</div>'
+       + (won ? '<div class="won">+'+pointsForWin(ex)+' pt'+(pointsForWin(ex)>1?'s':'')+' each</div>' : '')
+       + '</div>'
        + '<div class="score'+(flashTeam===t.id?' bump':'')+'">'+t.score+'</div>'
-       + (ex.finished?'<div class="small muted">'+(w.has(t.id)?('+'+pointsForWin(ex)+' pts each'):'&nbsp;')+'</div>':'')
        + '</div>';
   });
   h += '</div>';
@@ -1832,6 +1823,8 @@ function render(){
   const app = document.getElementById("app");
   const v = S.ui.view;
   const screen = v + (v==="standings" ? ":"+S.ui.period : "");
+  const fillFrom = {};
+  app.querySelectorAll(".team[data-team]").forEach(el => fillFrom[el.dataset.team] = el.style.getPropertyValue("--w"));
   const oldSeg = app.querySelector(".seg"), segFrom = oldSeg && oldSeg.style.getPropertyValue("--i");
   if(screen !== shownScreen){
     app.classList.toggle("swap", !!shownScreen && shownScreen.startsWith("standings:") && v === "standings");
@@ -1844,6 +1837,10 @@ function render(){
     : v==="players"   ? viewPlayers()
     : v==="standings" ? viewStandings()
     :                   viewNow());
+  app.querySelectorAll(".team[data-team]").forEach(el => {
+    const from = fillFrom[el.dataset.team], to = el.style.getPropertyValue("--w");
+    if(from && from !== to){ el.style.setProperty("--w", from); getComputedStyle(el, "::before").width; el.style.setProperty("--w", to); }
+  });
   const seg = app.querySelector(".seg");
   if(seg && segFrom){
     const to = seg.style.getPropertyValue("--i");
